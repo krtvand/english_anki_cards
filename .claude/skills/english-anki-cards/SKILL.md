@@ -81,7 +81,8 @@ Keep a session list of Skipped Row numbers, starting empty.
 
 **russian**
 - Fix typos ("аллергеии" → "аллергии", "пол года" → "полгода"). Write it when the Row has none.
-- When the russian is a question or explanation ("Как ответить, если тебя поблагодарили…"), turn it into a plain sentence to translate, and move the context into the comment.
+- When the russian is a question or explanation ("Как ответить, если тебя поблагодарили…"), turn it into a plain sentence to translate. Keep the situation on the russian in parentheses (see the next rule); put any longer explanation in the comment.
+- The russian is the card's front, and the user sees it alone months later. When it doesn't make sense on its own (short replies, set phrases, interjections, a word with several senses), add the situation in parentheses: `Мне было приятно! (помочь — в ответ на «спасибо»)`, `Без проблем! (в ответ на «спасибо»)`. Notes cut from one Row each carry their own context.
 - Keep the user's `*asterisks*` exactly as typed. Add marks only where the user typed them: a Row without marks teaches the whole sentence.
 
 **comment** (in Russian, with English examples)

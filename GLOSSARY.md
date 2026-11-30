@@ -40,6 +40,14 @@ _Avoid_: Card (Anki makes the card from the note), flashcard
 The part of the russian sentence marked with `*asterisks*`, the part whose translation is being learned. A russian sentence with no marks makes the whole sentence the Target phrase.
 _Avoid_: Highlight, marked part, key phrase
 
+**Target english**:
+The words in the english sentence that render the Target phrase; the whole english sentence when the russian has no marks.
+_Avoid_: English target, marked english
+
+**Transcription**:
+The US pronunciation of the Target english in IPA, written the way the Cambridge Dictionary writes it.
+_Avoid_: Pronunciation, phonetics, IPA
+
 **Alternative**:
 Another natural English rendering of the Target phrase, kept in the comment alongside the main english sentence.
 _Avoid_: Variant, synonym, option

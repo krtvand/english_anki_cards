@@ -1,4 +1,4 @@
-"""The two ports the commands talk through. Real adapters (gspread, AnkiConnect) and
+"""The ports the commands talk through. Real adapters (gspread, AnkiConnect, Cambridge) and
 in-memory test fakes both implement them. Keep them small; add methods as commands need them."""
 
 from dataclasses import dataclass
@@ -60,4 +60,26 @@ class AnkiPort(Protocol):
 
     def sync(self) -> None:
         """Ask Anki to run its own sync (to AnkiWeb)."""
+        ...
+
+
+@dataclass(frozen=True)
+class DictionaryEntry:
+    """What the dictionary has for one word: the headword of the entry it resolved the word to
+    (empty when there is no entry) and that entry's US IPA, first one first, without slashes.
+    One word's raw lookup, not a Transcription: the skill assembles that from several."""
+
+    headword: str
+    us: tuple[str, ...]
+
+
+NO_ENTRY = DictionaryEntry("", ())
+
+
+class DictionaryPort(Protocol):
+    """dictionary.cambridge.org, US pronunciation (the Cambridge English Dictionary's notation)."""
+
+    def lookup(self, word: str) -> DictionaryEntry:
+        """The entry for `word`. No entry or no pronunciation is an empty result, not an error;
+        only a failure to get an answer at all raises."""
         ...

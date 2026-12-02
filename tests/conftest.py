@@ -3,19 +3,21 @@ import json
 
 import pytest
 
-from fakes import FakeAnki, FakeClock, FakeLauncher, FakeSheet
+from fakes import FakeAnki, FakeClock, FakeDictionary, FakeLauncher, FakeSheet
 
 from anki_notes.cli import run_command
 
 
-def run(argv, sheet, anki, *, launch_anki=None, clock=None, stdin=None, err=None):
+def run(argv, sheet, anki, *, launch_anki=None, clock=None, stdin=None, err=None, dictionary=None):
     """Run one CLI command against the fakes; return (exit code, parsed JSON output).
-    Never launches the real Anki app or really sleeps: launcher and clock default to fakes."""
+    Never launches the real Anki app, really sleeps or reaches Cambridge: launcher, clock
+    and dictionary default to fakes."""
     out = io.StringIO()
     code = run_command(
         argv,
         sheet=sheet,
         anki=anki,
+        dictionary=dictionary if dictionary is not None else FakeDictionary(),
         out=out,
         launch_anki=launch_anki or FakeLauncher(),
         clock=clock or FakeClock(),

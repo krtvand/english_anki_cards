@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from fakes import FakeAnki
+from fakes import FakeAnki, FakeDictionary
 
 from anki_notes.cli import run_command
 from anki_notes.ports import Note
@@ -61,7 +61,7 @@ def test_notes_can_come_from_stdin(make_sheet, anki):
 
     code = run_command(
         ["add", "--row", "2", "--english", "It's on me", "--russian", "Я угощаю", "--notes-json", "-"],
-        sheet=sheet, anki=anki, out=out, stdin=stdin,
+        sheet=sheet, anki=anki, dictionary=FakeDictionary(), out=out, stdin=stdin,
     )
 
     assert code == 0

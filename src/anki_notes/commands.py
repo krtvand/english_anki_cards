@@ -7,10 +7,10 @@ import re
 from anki_notes import constants as c
 from anki_notes.errors import CommandError
 from anki_notes.html import comment_to_html, escape_text
-from anki_notes.ports import AnkiPort, Note, SheetPort
+from anki_notes.ports import AnkiPort, DictionaryPort, Note, SheetPort
 from anki_notes.rows import Columns, Row, parse_rows
 
-__all__ = ["CommandError", "add", "discard", "find", "locate_row", "next_row", "sync", "update"]
+__all__ = ["CommandError", "add", "discard", "find", "ipa", "locate_row", "next_row", "sync", "update"]
 
 COMMENT_SEPARATOR = "<br><br>"  # between a Note's existing comment and an appended one
 
@@ -33,6 +33,15 @@ def sync(anki: AnkiPort) -> dict:
     """Ask Anki to sync, so new Notes reach the phone."""
     anki.sync()
     return {"synced": True}
+
+
+def ipa(dictionary: DictionaryPort, words: list[str]) -> dict:
+    """Cambridge's US pronunciation for each distinct word, in the order given."""
+    results = []
+    for word in dict.fromkeys(words):
+        found = dictionary.lookup(word)
+        results.append({"word": word, "headword": found.headword, "us": list(found.us)})
+    return {"words": results}
 
 
 def locate_row(sheet: SheetPort, row: int, english: str, russian: str) -> tuple[Columns, Row]:

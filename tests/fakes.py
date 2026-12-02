@@ -1,10 +1,11 @@
-"""In-memory stand-ins for the Sheet and Anki ports. Tests read and set their state directly."""
+"""In-memory stand-ins for the Sheet, Anki and dictionary ports. Tests read and set their state directly."""
 
 import dataclasses
 import re
 
 from anki_notes import constants as c
-from anki_notes.ports import Note
+from anki_notes.errors import DictionaryError
+from anki_notes.ports import NO_ENTRY, DictionaryEntry, Note
 
 
 class FakeSheet:
@@ -125,3 +126,21 @@ class FakeLauncher:
         self.launches += 1
         if self._on_launch:
             self._on_launch()
+
+
+class FakeDictionary:
+    """Cambridge as a dict: word → (headword, US IPA list). Unknown words have no entry."""
+
+    def __init__(self, entries: dict[str, tuple[str, list[str]]] | None = None):
+        self.entries = dict(entries or {})
+        self.failing = False  # set True to play "Cambridge can't be reached"
+        self.lookups: list[str] = []
+
+    def lookup(self, word: str) -> DictionaryEntry:
+        self.lookups.append(word)
+        if self.failing:
+            raise DictionaryError(f"couldn't reach Cambridge for {word!r}: connection refused")
+        if word not in self.entries:
+            return NO_ENTRY
+        headword, us = self.entries[word]
+        return DictionaryEntry(headword, tuple(us))

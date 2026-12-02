@@ -11,7 +11,7 @@ from typing import Callable, NoReturn, TextIO
 from anki_notes import adapters, commands
 from anki_notes import constants as c
 from anki_notes.errors import CommandError
-from anki_notes.ports import AnkiPort, Note, SheetPort
+from anki_notes.ports import AnkiPort, DictionaryPort, Note, SheetPort
 from anki_notes.reachability import Clock, ReachableAnki, SystemClock, launch_anki_app
 
 
@@ -70,6 +70,8 @@ def _parser() -> argparse.ArgumentParser:
         '"comment", "append_comment"; pass - to read it from stdin',
     )
     sub.add_parser("sync", help="ask Anki to sync")
+    ipa = sub.add_parser("ipa", help="print Cambridge's US IPA for each word (touches neither the Sheet nor Anki)")
+    ipa.add_argument("words", nargs="+", help="words to look up, e.g. oldest daughter")
     return parser
 
 
@@ -122,10 +124,14 @@ def _row_numbers(text: str) -> frozenset[int]:
     return frozenset(int(part) for part in text.split(",") if part.strip())
 
 
-def _dispatch(args: argparse.Namespace, sheet: SheetPort, anki: AnkiPort, stdin: TextIO) -> dict:
+def _dispatch(
+    args: argparse.Namespace, sheet: SheetPort, anki: AnkiPort, dictionary: DictionaryPort, stdin: TextIO
+) -> dict:
     def read(value: str) -> str:
         return stdin.read() if value == "-" else value
 
+    if args.command == "ipa":
+        return commands.ipa(dictionary, args.words)
     if args.command == "next":
         return commands.next_row(sheet, exclude=args.exclude)
     if args.command == "discard":
@@ -150,6 +156,7 @@ def run_command(
     *,
     sheet: SheetPort,
     anki: AnkiPort,
+    dictionary: DictionaryPort,
     out: TextIO,
     launch_anki: Callable[[], None] = launch_anki_app,
     clock: Clock | None = None,
@@ -166,7 +173,7 @@ def run_command(
     try:
         args = _parser().parse_args(argv)
         reachable = ReachableAnki(anki, launch=launch_anki, clock=clock or SystemClock())
-        result, code = _dispatch(args, sheet, reachable, stdin or sys.stdin), 0
+        result, code = _dispatch(args, sheet, reachable, dictionary, stdin or sys.stdin), 0
     except CommandError as error:
         result, code = {"error": str(error)}, 1
     except Exception as error:  # noqa: BLE001 - the boundary: every failure becomes JSON
@@ -178,13 +185,14 @@ def run_command(
 
 
 def main() -> int:
-    """Console script entry point: the real Sheet and Anki adapters, output to stdout."""
+    """Console script entry point: the real Sheet, Anki and Cambridge adapters, output to stdout."""
     repo_root = adapters.find_repo_root(Path(__file__).resolve())
     key_file = adapters.credentials_path(os.environ, repo_root)
     return run_command(
         sys.argv[1:],
         sheet=adapters.GSpreadSheet(key_file),
         anki=adapters.AnkiConnect(),
+        dictionary=adapters.Cambridge(),
         out=sys.stdout,
     )
 
